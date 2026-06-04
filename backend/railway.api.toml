@@ -1,0 +1,27 @@
+# FastAPI service — set in Railway: Settings → Config file → /backend/railway.api.toml
+# Service root directory: repository root (/) so /extension/download can package the Chrome extension.
+
+[build]
+builder = "RAILPACK"
+buildCommand = "pip install -r backend/requirements.txt"
+watchPatterns = [
+  "backend/app/**",
+  "backend/requirements.txt",
+  "backend/pyproject.toml",
+  "manifest.json",
+  "background.js",
+  "popup.html",
+  "popup.js",
+  "options.html",
+  "options.js",
+  "content/**",
+  "sidebar/**",
+  "icons/**",
+  "assets/**",
+]
+
+[deploy]
+startCommand = "cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+healthcheckPath = "/health"
+healthcheckTimeout = 120
+restartPolicyType = "ON_FAILURE"

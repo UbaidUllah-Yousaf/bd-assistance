@@ -1,0 +1,17 @@
+# Streamlit control panel — set in Railway: Settings → Config file → /backend/railway.streamlit.toml
+# Service root directory: /backend
+
+[build]
+builder = "RAILPACK"
+buildCommand = "pip install -r requirements.txt"
+watchPatterns = [
+  "control_panel/**",
+  "requirements.txt",
+  "pyproject.toml",
+]
+
+[deploy]
+startCommand = "streamlit run control_panel/Overview.py --server.port $PORT --server.address 0.0.0.0 --server.headless true"
+healthcheckPath = "/_stcore/health"
+healthcheckTimeout = 180
+restartPolicyType = "ON_FAILURE"

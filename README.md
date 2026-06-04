@@ -99,6 +99,10 @@ cd backend && source venv/bin/activate && python -m app.scripts.verify
 
 ---
 
+## Deploy on Railway
+
+Two services: **API** (repo root) and **Streamlit control panel** (`backend/`). See [backend/RAILWAY.md](backend/RAILWAY.md) for root directories, config files (`railway.api.toml`, `railway.streamlit.toml`), and required environment variables.
+
 ## Privacy
 
 Job text is sent only to your backend. Gemini and Pinecone use your API keys; the extension has no AI credentials.

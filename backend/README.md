@@ -41,3 +41,7 @@ python -m app.scripts.seed
 ## Environment Variables
 
 See `.env.example` for all configuration options.
+
+## Railway
+
+Config-as-code: `railway.api.toml` and `railway.streamlit.toml`. Full setup: [RAILWAY.md](RAILWAY.md).
