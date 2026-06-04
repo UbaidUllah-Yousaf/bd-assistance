@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "project": "AI-Powered Business Development Assistant",
+  "log_file": "logs/bd-assistant-hooks.jsonl",
+  "components": ["Chrome Extension", "Streamlit", "FastAPI", "Pinecone", "Gemini"],
+  "workflows": {
+    "project_created": {
+      "trigger": "afterFileEdit | postToolUse(Shell) when POST /case-studies or create_case_study",
+      "preconditions": [
+        "Edit touches case_study_service.py, Admin page, seed, or schemas",
+        "GEMINI_API_KEY and PINECONE configured for Pinecone sync"
+      ],
+      "actions": [
+        "Log case study create",
+        "Remind: six-field schema + create_embedding_record skill",
+        "Verify _sync_to_pinecone / embeddings.build_embedding_text present"
+      ],
+      "failure_handling": "fail_open; log ERROR if Pinecone sync code removed from create path",
+      "logging": "JSON line: workflow, event, file_path, status, component=FastAPI|Pinecone|Streamlit"
+    },
+    "project_updated": {
+      "trigger": "afterFileEdit | postToolUse(Shell) when PUT /case-studies",
+      "preconditions": ["update_case_study or CaseStudyUpdate path edited"],
+      "actions": ["Log update", "Ensure re-embed via _sync_to_pinecone on update"],
+      "failure_handling": "fail_open; warn if update skips Pinecone",
+      "logging": "JSON line with case_study_id when detectable"
+    },
+    "project_deleted": {
+      "trigger": "afterFileEdit | postToolUse(Shell) when DELETE /case-studies",
+      "preconditions": ["delete_case_study or pinecone_store.delete_vector"],
+      "actions": ["Log delete", "Ensure vector deletion in delete_case_study"],
+      "failure_handling": "fail_open; ERROR log if delete_vector removed",
+      "logging": "JSON line: workflow, status"
+    },
+    "job_submitted": {
+      "trigger": "beforeShellExecution | postToolUse(Shell) | afterFileEdit on analyze_job/llm",
+      "preconditions": [
+        "job_title + job_description present",
+        "Route POST /analyze-job or llm.analyze_job"
+      ],
+      "actions": [
+        "Log job submission",
+        "Confirm rag.embed_and_query runs before generate_content"
+      ],
+      "failure_handling": "preToolUse deny if llm bypasses RAG; else fail_open",
+      "logging": "JSON line: endpoint, platform when known"
+    },
+    "projects_retrieved": {
+      "trigger": "postToolUse(Shell) | afterFileEdit on retrieve.py / rag.py",
+      "preconditions": ["POST /retrieve or embed_and_query invoked"],
+      "actions": ["Log retrieval", "Inject context to validate before generation"],
+      "failure_handling": "fail_open",
+      "logging": "JSON line: top_k, match count hint from output"
+    },
+    "generate_proposal": {
+      "trigger": "beforeSubmitPrompt | preToolUse(Write) on llm/prompts",
+      "preconditions": [
+        "retrieve_projects completed (rag.embed_and_query / POST /retrieve)",
+        "validate_rag_context: matches non-empty"
+      ],
+      "actions": [
+        "Block LLM changes that skip retrieval",
+        "Remind: app/prompts/analyze_job.py only; use RETRIEVED_PROJECTS"
+      ],
+      "failure_handling": "fail_closed on RAG bypass in llm.py; fail_open on log errors",
+      "logging": "JSON line: generation_type=proposal"
+    },
+    "generate_cover_letter": {
+      "trigger": "beforeSubmitPrompt | preToolUse(Write) on llm/prompts",
+      "preconditions": ["Same as generate_proposal"],
+      "actions": ["Enforce grounding; max 250 words per prompt rules"],
+      "failure_handling": "fail_closed on RAG bypass",
+      "logging": "JSON line: generation_type=cover_letter"
+    },
+    "generate_resume": {
+      "trigger": "beforeSubmitPrompt | postToolUse | afterFileEdit generate_resume paths",
+      "preconditions": [
+        "retrieve before POST /generate-resume or llm.generate_resume",
+        "Candidate profile optional; projects required"
+      ],
+      "actions": [
+        "Block bypass of rag in generate_resume",
+        "Remind: app/prompts/generate_resume.py"
+      ],
+      "failure_handling": "fail_closed on RAG bypass",
+      "logging": "JSON line: generation_type=resume"
+    },
+    "job_page_detected": {
+      "trigger": "afterFileEdit on content/job-page.js or content/sidebar.js",
+      "preconditions": ["Read-only extraction; no AI in extension"],
+      "actions": [
+        "Log detection utility changes",
+        "Warn if gemini/openai/pinecone imported in extension"
+      ],
+      "failure_handling": "fail_open; ERROR if AI SDK added to extension",
+      "logging": "JSON line: component=Chrome Extension"
+    },
+    "generate_from_extension": {
+      "trigger": "afterFileEdit on background.js/sidebar.js | beforeShellExecution fetch analyze-job",
+      "preconditions": [
+        "Extension only calls FastAPI (background.js analyzeJob)",
+        "Backend performs RAG + Gemini"
+      ],
+      "actions": [
+        "Log extension→API path",
+        "Deny adding LLM logic to extension files"
+      ],
+      "failure_handling": "fail_closed if extension imports AI SDKs; fail_open otherwise",
+      "logging": "JSON line: component=Chrome Extension→FastAPI"
+    }
+  }
+}

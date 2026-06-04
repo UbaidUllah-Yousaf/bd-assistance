@@ -1,0 +1,32 @@
+[
+  {
+    "full_name": "Alex Rivera",
+    "headline": "Senior Full-Stack Engineer",
+    "email": "alex.rivera@example.com",
+    "phone": "+1 415 555 0142",
+    "location": "San Francisco, CA",
+    "website": "linkedin.com/in/alexrivera",
+    "skills": ["Python", "React", "TypeScript", "PostgreSQL", "AWS", "FastAPI", "Docker"],
+    "summary": "Full-stack engineer focused on SaaS products and scalable APIs."
+  },
+  {
+    "full_name": "Jordan Kim",
+    "headline": "Lead Data Engineer",
+    "email": "jordan.kim@example.com",
+    "phone": "+1 212 555 0198",
+    "location": "New York, NY",
+    "website": "linkedin.com/in/jordankim",
+    "skills": ["Python", "Spark", "Airflow", "Snowflake", "dbt", "SQL", "AWS"],
+    "summary": "Data platform specialist with experience in analytics pipelines and warehousing."
+  },
+  {
+    "full_name": "Sam Patel",
+    "headline": "DevOps / Cloud Architect",
+    "email": "sam.patel@example.com",
+    "phone": "+1 737 555 0165",
+    "location": "Austin, TX",
+    "website": "linkedin.com/in/sampatel",
+    "skills": ["Kubernetes", "Terraform", "AWS", "CI/CD", "Linux", "Python", "Monitoring"],
+    "summary": "Infrastructure and reliability engineering for high-availability systems."
+  }
+]

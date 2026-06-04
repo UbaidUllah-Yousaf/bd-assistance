@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CF - BD Assistant</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:ital,wght@0,400;0,600;1,800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #000000;
+    --surface: #0d111c;
+    --border: #1e2433;
+    --accent: #2563eb;
+    --text: #e8eaef;
+    --muted: #6b7089;
+    --radius: 10px;
+  }
+
+  body {
+    width: 340px;
+    min-height: 320px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #0d111c 0%, #000000 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 18px;
+  }
+  .brand {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-style: italic;
+    font-size: 17px;
+    color: var(--text);
+  }
+  .brand span { color: var(--accent); }
+  .tagline { color: var(--muted); font-size: 11px; margin-top: 4px; }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+  }
+  .dot.active { background: #22c55e; }
+  .dot.upwork { background: #6fda44; }
+  .dot.linkedin { background: #0a66c2; }
+  .dot.error { background: #ef4444; }
+  #status-text { color: var(--muted); font-size: 11px; flex: 1; }
+
+  .content { padding: 16px 18px; }
+
+  .info-card {
+    padding: 14px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(37, 99, 235, 0.35);
+    background: rgba(37, 99, 235, 0.08);
+    margin-bottom: 14px;
+  }
+  .info-card h3 {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #93c5fd;
+    margin-bottom: 8px;
+  }
+  .info-card p {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .info-card p strong { color: var(--text); }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .step {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.4;
+  }
+  .step::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  .btn {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(37, 99, 235, 0.4);
+    background: transparent;
+    color: #93c5fd;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+  .btn:hover { background: rgba(37, 99, 235, 0.15); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-primary:disabled:hover { background: var(--accent); }
+
+  .footer {
+    padding: 10px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .version { font-size: 10px; color: #3a4054; }
+  .admin-link {
+    font-size: 10px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .admin-link:hover { color: #93c5fd; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">BD <span>Assistant</span></div>
+  <div class="tagline">AI proposals from your case studies</div>
+</div>
+
+<div class="status-bar">
+  <div class="dot" id="status-dot"></div>
+  <div id="status-text">Checking current page...</div>
+</div>
+
+<div class="content">
+  <div class="info-card">
+    <h3>✦ How to use</h3>
+    <p id="bd-status">Open a <strong>job detail page</strong> on LinkedIn or Upwork.</p>
+    <div class="steps">
+      <div class="step">Open a <strong>job detail page</strong></div>
+      <div class="step">Click <strong>Open Assistant</strong> below</div>
+      <div class="step">Use <strong>Generate</strong> or <strong>Chat</strong> in the panel</div>
+    </div>
+  </div>
+  <button class="btn btn-primary" id="open-assistant-btn">✦ Open Assistant on This Page</button>
+  <button class="btn" id="bd-settings-btn">⚙ Backend Settings</button>
+  <button class="btn" id="streamlit-btn">Control Panel</button>
+  <button class="btn" id="download-ext-btn">Download Extension</button>
+</div>
+
+<div class="footer">
+  <a class="admin-link" href="http://localhost:8501/Admin" target="_blank" rel="noopener">Admin ↗</a>
+  <div class="version" id="version-label">v2.1.0</div>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

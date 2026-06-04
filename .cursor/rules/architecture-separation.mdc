@@ -1,0 +1,59 @@
+---
+description: Separate Chrome extension, Streamlit UI, Backend API, and vector DB; AI only in backend
+alwaysApply: true
+---
+
+# Architecture Separation
+
+Maintain clear boundaries between four layers. Do not blur responsibilities across them.
+
+| Layer | Location | Responsibility |
+|-------|----------|----------------|
+| **Chrome Extension** | Repo root: `background.js`, `content/`, `popup.js`, `options.js`, `manifest.json` | DOM/job extraction, sidebar UI, settings, HTTP calls to the API |
+| **Streamlit Application** | `backend/control_panel/` | Knowledge base, proposal studio, resume builder — calls API via `lib/api_client.py` |
+| **Backend API** | `backend/app/` | FastAPI routes, RAG, LLM prompts, embeddings, business logic |
+| **Vector Database** | Pinecone (`app/services/pinecone_store.py`) + SQLite metadata (`app/models/db.py`) | Vector storage/query; accessed only from backend services |
+
+## Chrome Extension — no AI logic
+
+The extension is a **thin client**. It must **never**:
+
+- Import or bundle LLM/embedding SDKs (Gemini, OpenAI, etc.)
+- Call Pinecone or hold vector DB credentials
+- Run RAG, prompting, or content generation locally
+
+It **may** only: scrape/display job fields, cache API responses, and `fetch` backend endpoints (e.g. `POST /analyze-job` in `background.js`).
+
+```javascript
+// ✅ GOOD — delegate to backend
+const response = await fetch(`${apiBase}/analyze-job`, { method: 'POST', body: JSON.stringify(payload) });
+
+// ❌ BAD — AI in extension
+import { GoogleGenAI } from '@google/genai';
+const result = await client.models.generateContent({ ... });
+```
+
+## Backend — all AI operations
+
+All intelligence lives in **`backend/app/`**:
+
+- **LLM**: `app/services/llm.py`, `app/prompts/`
+- **Embeddings**: `app/services/embeddings.py`
+- **RAG**: `app/services/rag.py` → `pinecone_store.query_vectors`
+- **Routes**: `/analyze-job`, `/generate-resume`, `/retrieve`, case-study CRUD
+
+New AI features belong here (new route + service + prompt), not in Streamlit or the extension.
+
+## Streamlit — UI only
+
+`backend/control_panel/` must not import `google.genai`, `embeddings`, `llm`, or `pinecone_store` directly. Use `api_client` HTTP helpers and surface API errors to the user.
+
+## Vector DB — backend-only access
+
+Pinecone API keys and upsert/query logic stay in `pinecone_store.py` and callers (`rag.py`, `case_study_service.py`). Clients never talk to Pinecone.
+
+## When adding features
+
+1. Implement AI/RAG in the backend API.
+2. Expose a REST endpoint.
+3. Wire Streamlit and/or the extension as HTTP consumers only.

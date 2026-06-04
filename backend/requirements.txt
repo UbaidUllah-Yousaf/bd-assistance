@@ -1,0 +1,17 @@
+# Requires Python 3.10+ (google-genai does not support 3.8/3.9).
+# Setup: python3.12 -m venv venv && source venv/bin/activate && pip install -r requirements.txt
+
+# FastAPI backend
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+sqlalchemy>=2.0.36
+pydantic>=2.10.0
+pydantic-settings>=2.6.0
+google-genai>=1.0.0
+pinecone>=5.4.0
+python-dotenv>=1.0.1
+httpx>=0.28.0
+
+# Streamlit control panel (backend/control_panel/) — PDF via browser print, not ReportLab
+streamlit>=1.40.0
+requests>=2.32.0

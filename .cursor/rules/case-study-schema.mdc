@@ -1,0 +1,51 @@
+---
+description: Required structured fields for every project case study — no unstructured blobs
+alwaysApply: true
+---
+
+# Case Study Schema
+
+Every project case study must use the **six structured fields** below. Do not store unstructured project information (single prose blobs, misc `notes`, or dumping skills/outcomes only inside `description`).
+
+| Field | Type | Purpose |
+|-------|------|---------|
+| `project_name` | string | Stable identifier for RAG citations and UI |
+| `description` | string | What was built and how (scope, stack, approach) |
+| `skills` | `list[str]` | Technologies and competencies (structured list, not a comma blob in DB) |
+| `domain` | string | Industry or vertical (e.g. FinTech, Healthcare) |
+| `outcomes` | string | Measurable results and business impact |
+| `role` | string | Candidate/team role on the project |
+
+## Source of truth in code
+
+- **API schemas**: `CaseStudyCreate` / `CaseStudyUpdate` in `backend/app/models/schemas.py`
+- **Database**: `CaseStudyModel` in `backend/app/models/db.py`
+- **Samples**: `data/sample_case_studies.json`
+- **Pinecone metadata**: same field names via `case_study_service._sync_to_pinecone`
+- **Knowledge Base UI**: separate inputs per field in `control_panel/pages/1_Knowledge_Base.py`; bulk import documents all six columns
+
+## Do / don't
+
+```json
+// ✅ GOOD — structured record
+{
+  "project_name": "Healthcare Patient Portal",
+  "description": "HIPAA-compliant portal with scheduling and secure messaging...",
+  "skills": ["Python", "FastAPI", "React", "AWS"],
+  "domain": "Healthcare",
+  "outcomes": "50,000+ patients onboarded; 30% fewer call center contacts.",
+  "role": "Senior Backend Engineer"
+}
+
+// ❌ BAD — unstructured catch-all
+{
+  "project_name": "Healthcare project",
+  "description": "Did everything. Skills: Python, React. Domain: health. Outcomes: great results. Role: dev."
+}
+```
+
+## When adding or changing case studies
+
+- Seed, bulk import, and API payloads must include all six fields with meaningful values.
+- Prefer tightening validation (`Field(min_length=1)`, non-empty `skills`) over new optional text columns.
+- `embedding_text` is derived from these fields in `embeddings.build_embedding_text` — not a place for extra unstructured data.

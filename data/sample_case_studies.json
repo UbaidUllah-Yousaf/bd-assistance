@@ -1,0 +1,42 @@
+[
+  {
+    "project_name": "E-Commerce Platform Modernization",
+    "description": "Rebuilt a legacy monolithic e-commerce platform into a microservices architecture using Node.js, React, and AWS. Implemented product catalog, cart, checkout, and order management services with event-driven communication via RabbitMQ.",
+    "skills": ["Node.js", "React", "AWS", "Microservices", "RabbitMQ", "PostgreSQL"],
+    "domain": "E-Commerce",
+    "outcomes": "Reduced page load time by 45%, increased checkout conversion by 18%, and enabled the client to launch 3 new product lines within 6 months.",
+    "role": "Lead Full-Stack Developer"
+  },
+  {
+    "project_name": "Healthcare Patient Portal",
+    "description": "Developed a HIPAA-compliant patient portal with appointment scheduling, secure messaging, and medical records access. Built with Python FastAPI backend, React frontend, and deployed on AWS with encryption at rest and in transit.",
+    "skills": ["Python", "FastAPI", "React", "AWS", "HIPAA", "PostgreSQL"],
+    "domain": "Healthcare",
+    "outcomes": "Onboarded 50,000+ patients in the first year, reduced call center volume by 30%, and achieved SOC 2 Type II compliance.",
+    "role": "Senior Backend Engineer"
+  },
+  {
+    "project_name": "FinTech Mobile Banking App",
+    "description": "Built a cross-platform mobile banking application with real-time transaction notifications, budget tracking, and biometric authentication. Integrated with Plaid for account linking and Stripe for payment processing.",
+    "skills": ["React Native", "Node.js", "Plaid", "Stripe", "MongoDB", "Redis"],
+    "domain": "FinTech",
+    "outcomes": "Achieved 4.8 App Store rating, processed $2M+ in transactions monthly, and reduced customer support tickets by 25%.",
+    "role": "Mobile Tech Lead"
+  },
+  {
+    "project_name": "AI-Powered Document Processing",
+    "description": "Created an intelligent document processing pipeline using OCR, NLP, and machine learning to automate invoice and contract data extraction. Built REST API with Python, integrated Google Cloud Vision, and deployed on Kubernetes.",
+    "skills": ["Python", "Machine Learning", "OCR", "NLP", "Kubernetes", "GCP"],
+    "domain": "Enterprise Automation",
+    "outcomes": "Automated 85% of manual data entry, saving 120+ hours per month, and achieved 96% extraction accuracy.",
+    "role": "AI/ML Engineer"
+  },
+  {
+    "project_name": "SaaS Analytics Dashboard",
+    "description": "Designed and built a real-time analytics dashboard for a B2B SaaS product. Implemented data pipelines with Apache Kafka, time-series storage with TimescaleDB, and interactive visualizations with D3.js and React.",
+    "skills": ["React", "Apache Kafka", "TimescaleDB", "D3.js", "Python", "Docker"],
+    "domain": "SaaS",
+    "outcomes": "Enabled clients to reduce churn by 22% through actionable insights, and supported 10M+ daily events with sub-second query latency.",
+    "role": "Full-Stack Developer"
+  }
+]

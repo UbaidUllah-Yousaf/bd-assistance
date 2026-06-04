@@ -1,0 +1,45 @@
+---
+description: Keep LLM prompts in backend/app/prompts/ — never hardcode in routes, services, or UI
+alwaysApply: true
+---
+
+# Prompt Files
+
+All LLM system instructions and prompt templates live in **dedicated, version-controlled files** under `backend/app/prompts/`.
+
+## Layout
+
+- One module per use case (e.g. `analyze_job.py`, `generate_resume.py`)
+- **Constants** for static system text (`ANALYZE_JOB_SYSTEM`, `GENERATE_RESUME_SYSTEM`)
+- **Builders** for dynamic assembly (`build_analyze_prompt(...)`, `build_resume_prompt(...)`)
+- Services import builders only — e.g. `llm.py` calls `build_*_prompt`, then `generate_content`
+
+Do not store prompts in `.env`, JSON config, or the Chrome extension.
+
+## Never hardcode prompts in
+
+| Layer | Examples |
+|-------|----------|
+| **Routes** | `app/routes/analyze_job.py`, `generate_resume.py` |
+| **Services** | `app/services/llm.py`, `rag.py`, `embeddings.py` |
+| **UI** | `backend/control_panel/pages/*.py`, `content/sidebar.js` |
+
+Routes and services pass **data** (job title, description, retrieved context); prompt modules own **wording and rules**.
+
+```python
+# ❌ BAD — prompt in service
+prompt = f"""You are a resume writer. Use only: {context}"""
+response = client.models.generate_content(contents=prompt, ...)
+
+# ✅ GOOD — prompt module + service
+from app.prompts.generate_resume import build_resume_prompt
+
+prompt = build_resume_prompt(job_title=..., retrieved_projects=context, ...)
+response = client.models.generate_content(contents=prompt, ...)
+```
+
+## Reusability
+
+- Share system rules across features via constants or a small shared module — do not duplicate paragraphs in multiple routes.
+- When adding a feature, add `app/prompts/<feature>.py` first, then wire the route/service.
+- Prompt changes should be reviewable in git diffs without hunting through business logic.

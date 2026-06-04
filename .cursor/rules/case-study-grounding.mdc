@@ -1,0 +1,40 @@
+---
+description: Ground proposals, cover letters, resumes, and questionnaire answers in retrieved case studies only
+alwaysApply: true
+---
+
+# Case Study Grounding
+
+Retrieved project case studies are the **primary source of truth** for all client-facing and application content.
+
+## Required workflow
+
+Before generating **proposals**, **cover letters**, **resume content**, or **questionnaire answers**:
+
+1. **Retrieve** relevant case studies first (RAG / `rag.embed_and_query`, Admin knowledge base, or `GET /case-studies`).
+2. **Pass** the retrieval into the LLM as a `RETRIEVED_PROJECTS` context block (`rag.build_context_block`).
+3. If **no matches**, stop and surface a clear message — do not call the LLM with empty context. Mirror `backend/app/services/llm.py` (`analyze_job`, `generate_resume`).
+
+When changing prompts or generation paths, keep rules in `backend/app/prompts/analyze_job.py` and `backend/app/prompts/generate_resume.py` aligned with this policy.
+
+## Hard constraints
+
+- **Never** invent company experience: projects, clients, roles, metrics, team sizes, technologies, or outcomes not present in retrieved context.
+- **Omit** unsupported skills or experience rather than fabricating them.
+- **Prefer** citing specific `project_name`, `role`, `domain`, `skills`, and `outcomes` from retrieved metadata.
+- Candidate profile fields (name, headline, summary) may supplement framing; **work history and achievements** must come from retrieved projects.
+
+```text
+# ❌ BAD — no retrieval, invented client work
+"Led a 12-person team at Acme Corp to deliver a $2M fintech migration using Kubernetes."
+
+# ✅ GOOD — grounded in RETRIEVED_PROJECTS
+"On Project: Payment Gateway Modernization (role: Tech Lead), migrated legacy APIs and cut checkout latency per documented outcomes."
+```
+
+## Implementation checklist
+
+- [ ] RAG runs before LLM generation
+- [ ] Prompt includes `RETRIEVED_PROJECTS` block
+- [ ] UI shows matched case studies (e.g. Proposal Studio, Resume Builder)
+- [ ] Empty knowledge base returns an actionable error, not synthetic content

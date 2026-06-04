@@ -1,0 +1,18 @@
+[project]
+name = "bd-assistant-backend"
+version = "1.0.0"
+requires-python = ">=3.10"
+description = "BD Assistant backend (FastAPI + Streamlit control panel)"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "sqlalchemy>=2.0.36",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.6.0",
+    "google-genai>=1.0.0",
+    "pinecone>=5.4.0",
+    "python-dotenv>=1.0.1",
+    "httpx>=0.28.0",
+    "streamlit>=1.40.0",
+    "requests>=2.32.0",
+]

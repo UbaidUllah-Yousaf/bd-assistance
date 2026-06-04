@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "python3 .cursor/hooks/bd_assistant_hook.py session_start_bd"
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": "python3 .cursor/hooks/bd_assistant_hook.py auto"
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": "python3 .cursor/hooks/bd_assistant_hook.py auto",
+        "matcher": "curl|httpie|wget|uvicorn|streamlit|python.*app\\."
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "python3 .cursor/hooks/bd_assistant_hook.py auto",
+        "matcher": "Shell"
+      }
+    ],
+    "beforeSubmitPrompt": [
+      {
+        "command": "python3 .cursor/hooks/bd_assistant_hook.py auto",
+        "matcher": "UserPromptSubmit"
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "python3 .cursor/hooks/bd_assistant_hook.py auto",
+        "matcher": "Write",
+        "failClosed": false
+      }
+    ]
+  }
+}

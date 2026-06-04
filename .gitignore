@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.env
+*.db
+
+# Hook audit logs
+logs/bd-assistant-hooks.jsonl
+
+# OS
+.DS_Store

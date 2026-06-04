@@ -1,0 +1,167 @@
+import json
+
+import streamlit as st
+
+from lib import api_client, auth
+from lib.extension_packager import (
+    build_extension_zip,
+    extension_file_manifest,
+    get_extension_folder_path,
+    read_manifest_version,
+)
+
+st.set_page_config(page_title="Chrome Extension", page_icon="🧩", layout="wide")
+
+auth.require_login()
+auth.render_logout_sidebar()
+
+st.title("Chrome Extension")
+st.caption("Install the BD Assistant on LinkedIn and Upwork. Generation still runs on your local API.")
+
+st.info(
+    "Browsers **cannot** install extensions in one click from a website (Chrome security policy). "
+    "Use **Load unpacked** below, or download the zip and load the extracted folder."
+)
+
+version = read_manifest_version()
+ext_path = get_extension_folder_path()
+api_url = api_client.API_BASE_URL
+
+tab_download, tab_local, tab_help = st.tabs(
+    ["Download zip", "Load from this computer", "Help"]
+)
+
+with tab_download:
+    st.subheader("Download extension package")
+    st.markdown(
+        f"**Version:** `{version}` · **API default:** `{api_url}`"
+    )
+
+    try:
+        zip_bytes, filename = build_extension_zip()
+        st.download_button(
+            label=f"Download {filename}",
+            data=zip_bytes,
+            file_name=filename,
+            mime="application/zip",
+            type="primary",
+            use_container_width=True,
+            help="Unzip, then Load unpacked in chrome://extensions",
+        )
+        with st.expander("Files included in zip"):
+            for name in extension_file_manifest():
+                st.text(name)
+    except FileNotFoundError as exc:
+        st.error(str(exc))
+
+    st.markdown("#### After download")
+    st.markdown(
+        """
+1. Unzip the archive.
+2. Open [chrome://extensions](chrome://extensions) (or use the button on the next tab).
+3. Enable **Developer mode** → **Load unpacked** → choose the unzipped folder.
+4. In extension **Backend Settings**, set `"""
+        + api_url
+        + """`.
+"""
+    )
+
+with tab_local:
+    st.subheader("Load unpacked (fastest for developers)")
+    st.markdown(
+        "If you already have this repository cloned, point Chrome at the extension root — "
+        "no download needed."
+    )
+
+    st.code(str(ext_path.resolve()), language="text")
+
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.link_button(
+            "Open Chrome Extensions",
+            "chrome://extensions/",
+            use_container_width=True,
+            help="Opens in Chrome if this browser supports chrome:// links",
+        )
+    with col2:
+        st.link_button(
+            "Open Edge Extensions",
+            "edge://extensions/",
+            use_container_width=True,
+        )
+    with col3:
+        if st.button("Copy folder path", use_container_width=True):
+            st.session_state["copied_path"] = str(ext_path.resolve())
+            st.toast("Path ready — paste in Load unpacked dialog")
+
+    if st.session_state.get("copied_path"):
+        st.caption(f"Copied: `{st.session_state['copied_path']}`")
+
+    st.markdown("#### Steps")
+    st.markdown(
+        f"""
+1. Click **Open Chrome Extensions** (or paste `chrome://extensions` in the address bar).
+2. Turn on **Developer mode** (top-right).
+3. Click **Load unpacked**.
+4. Select this folder:
+
+   `{ext_path.resolve()}`
+
+5. Pin the extension → open a **job detail page** on LinkedIn or Upwork.
+6. Set API URL to **{api_url}** in extension options (if not already default).
+"""
+    )
+
+    manifest_path = ext_path / "manifest.json"
+    if manifest_path.exists():
+        with st.expander("manifest.json preview"):
+            st.json(json.loads(manifest_path.read_text(encoding="utf-8")))
+
+with tab_help:
+    st.subheader("Why is there no “Install” button?")
+    st.markdown(
+        """
+Chrome and Edge only allow extension installs from:
+
+- The **Chrome Web Store** / Edge Add-ons (published, reviewed builds), or  
+- **Developer mode → Load unpacked** (local folder you trust), or  
+- Enterprise policy (IT-managed).
+
+A Streamlit or FastAPI page **cannot** call `chrome.installExtension()` or add the extension
+to your browser automatically.
+
+**What we provide instead**
+
+| Method | Best for |
+|--------|----------|
+| **Load from this computer** | You are running the repo locally |
+| **Download zip** | Sharing with a teammate or another machine |
+| **Chrome Web Store** | Production (requires publishing; not set up in this MVP) |
+"""
+    )
+
+    st.subheader("Troubleshooting")
+    st.markdown(
+        f"""
+- **“Could not load manifest”** — Select the folder that contains `manifest.json`, not `backend/`.
+- **API errors** — Start the backend: `uvicorn app.main:app --port 8000` from `backend/`.
+- **CORS / connection** — Extension options must match `{api_url}`.
+- **Reload after code changes** — On `chrome://extensions`, click the refresh icon on the extension card.
+"""
+    )
+
+with st.sidebar:
+    st.markdown("### Extension")
+    st.caption(f"v{version}")
+    try:
+        zip_bytes, filename = build_extension_zip()
+        st.download_button(
+            "Download zip",
+            data=zip_bytes,
+            file_name=filename,
+            mime="application/zip",
+            use_container_width=True,
+        )
+    except FileNotFoundError:
+        pass
+    st.link_button("chrome://extensions", "chrome://extensions/", use_container_width=True)
