@@ -1,14 +1,11 @@
-import os
-from pathlib import Path
+import re
 from typing import Any
 
 import requests
-from dotenv import load_dotenv
 
-_BACKEND_ROOT = Path(__file__).resolve().parent.parent.parent
-load_dotenv(_BACKEND_ROOT / ".env")
+from lib.settings import api_base_url
 
-API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000").rstrip("/")
+API_BASE_URL = api_base_url()
 TIMEOUT = 120
 
 
@@ -41,6 +38,34 @@ def _request(method: str, path: str, **kwargs: Any) -> Any:
 
 def health() -> dict:
     return _request("GET", "/health")
+
+
+def extension_info() -> dict:
+    return _request("GET", "/extension/info")
+
+
+def download_extension_zip() -> tuple[bytes, str]:
+    url = f"{API_BASE_URL}/extension/download"
+    try:
+        res = requests.get(url, timeout=TIMEOUT)
+    except requests.RequestException as exc:
+        raise APIError(f"Cannot reach API at {API_BASE_URL}: {exc}") from exc
+
+    if res.status_code >= 400:
+        detail = res.text
+        try:
+            body = res.json()
+            detail = body.get("detail", detail)
+        except Exception:
+            pass
+        raise APIError(str(detail), status_code=res.status_code)
+
+    filename = "cf-bd-assistant-extension.zip"
+    disposition = res.headers.get("Content-Disposition", "")
+    match = re.search(r'filename="?([^";\n]+)"?', disposition)
+    if match:
+        filename = match.group(1).strip()
+    return res.content, filename
 
 
 def list_case_studies() -> list:

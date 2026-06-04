@@ -7,6 +7,7 @@ from lib.extension_packager import (
     build_extension_zip,
     extension_file_manifest,
     get_extension_folder_path,
+    local_extension_available,
     read_manifest_version,
 )
 
@@ -24,8 +25,16 @@ st.info(
 )
 
 version = read_manifest_version()
-ext_path = get_extension_folder_path()
 api_url = api_client.API_BASE_URL
+has_local_extension = local_extension_available()
+ext_path = get_extension_folder_path() if has_local_extension else None
+
+if not has_local_extension:
+    st.info(
+        "Extension files are packaged on the **API service** (repo root). "
+        "Use **Download zip** below or open "
+        f"[{api_url}/extension/download]({api_url}/extension/download)."
+    )
 
 tab_download, tab_local, tab_help = st.tabs(
     ["Download zip", "Load from this computer", "Help"]
@@ -51,7 +60,7 @@ with tab_download:
         with st.expander("Files included in zip"):
             for name in extension_file_manifest():
                 st.text(name)
-    except FileNotFoundError as exc:
+    except (FileNotFoundError, api_client.APIError) as exc:
         st.error(str(exc))
 
     st.markdown("#### After download")
@@ -68,12 +77,23 @@ with tab_download:
 
 with tab_local:
     st.subheader("Load unpacked (fastest for developers)")
-    st.markdown(
-        "If you already have this repository cloned, point Chrome at the extension root — "
-        "no download needed."
-    )
-
-    st.code(str(ext_path.resolve()), language="text")
+    if not has_local_extension:
+        st.warning(
+            "This Streamlit instance does not have the extension folder on disk "
+            "(typical on Railway). Download the zip on the previous tab, unzip it, "
+            "then use **Load unpacked** on that folder."
+        )
+        st.link_button(
+            "Download from API",
+            f"{api_url}/extension/download",
+            use_container_width=True,
+        )
+    else:
+        st.markdown(
+            "If you already have this repository cloned, point Chrome at the extension root — "
+            "no download needed."
+        )
+        st.code(str(ext_path.resolve()), language="text")
 
     col1, col2, col3 = st.columns(3)
     with col1:
@@ -90,16 +110,17 @@ with tab_local:
             use_container_width=True,
         )
     with col3:
-        if st.button("Copy folder path", use_container_width=True):
+        if has_local_extension and st.button("Copy folder path", use_container_width=True):
             st.session_state["copied_path"] = str(ext_path.resolve())
             st.toast("Path ready — paste in Load unpacked dialog")
 
-    if st.session_state.get("copied_path"):
+    if has_local_extension and st.session_state.get("copied_path"):
         st.caption(f"Copied: `{st.session_state['copied_path']}`")
 
-    st.markdown("#### Steps")
-    st.markdown(
-        f"""
+    if has_local_extension:
+        st.markdown("#### Steps")
+        st.markdown(
+            f"""
 1. Click **Open Chrome Extensions** (or paste `chrome://extensions` in the address bar).
 2. Turn on **Developer mode** (top-right).
 3. Click **Load unpacked**.
@@ -110,12 +131,19 @@ with tab_local:
 5. Pin the extension → open a **job detail page** on LinkedIn or Upwork.
 6. Set API URL to **{api_url}** in extension options (if not already default).
 """
-    )
+        )
 
-    manifest_path = ext_path / "manifest.json"
-    if manifest_path.exists():
-        with st.expander("manifest.json preview"):
-            st.json(json.loads(manifest_path.read_text(encoding="utf-8")))
+        manifest_path = ext_path / "manifest.json"
+        if manifest_path.exists():
+            with st.expander("manifest.json preview"):
+                st.json(json.loads(manifest_path.read_text(encoding="utf-8")))
+    else:
+        try:
+            info = api_client.extension_info()
+            with st.expander("Extension package (from API)"):
+                st.json(info)
+        except api_client.APIError as exc:
+            st.error(str(exc))
 
 with tab_help:
     st.subheader("Why is there no “Install” button?")
@@ -162,6 +190,6 @@ with st.sidebar:
             mime="application/zip",
             use_container_width=True,
         )
-    except FileNotFoundError:
+    except (FileNotFoundError, api_client.APIError):
         pass
     st.link_button("chrome://extensions", "chrome://extensions/", use_container_width=True)
