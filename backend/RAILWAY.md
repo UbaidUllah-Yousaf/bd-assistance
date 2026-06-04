@@ -64,7 +64,7 @@ Pinecone remains the vector store; seed or import case studies after first deplo
 
 ## Chrome extension
 
-Point the extension **Options → Backend API URL** to the **bd-api** public URL. Re-download the zip from the control panel or `GET /extension/download` after deploy if needed.
+Re-download the extension zip from the control panel or `GET /extension/download` after deploy. The API URL is fixed in `config.js` (from `EXTENSION_API_BASE_URL` / `STREAMLIT_URL` on **bd-api**); there is no settings page.
 
 The control panel deploys only `backend/`; extension assets live at the **repo root** on **bd-api**. The Streamlit **Chrome Extension** page downloads the zip via `API_BASE_URL` (`/extension/download`) when `manifest.json` is not on disk.
 

@@ -30,7 +30,8 @@ try:
 except api_client.APIError as exc:
     st.error(f"Backend unavailable: {exc}")
     st.info(
-        "Start the API from `backend/`: `uvicorn app.main:app --reload --port 8000`"
+        "Start the API from `backend/`: `uvicorn app.main:app --reload --port 8000`, "
+        "or set `API_BASE_URL` in `backend/.env` to your deployed API."
     )
 
 st.markdown("---")
@@ -51,5 +52,5 @@ with st.sidebar:
     st.code(f"API_BASE_URL={api_client.API_BASE_URL}", language="text")
     st.page_link("pages/0_Chrome_Extension.py", label="Install Chrome Extension", icon="🧩")
     st.page_link("pages/1_Knowledge_Base.py", label="Open Knowledge Base", icon="⚙️")
-    st.markdown("[API Docs ↗](http://localhost:8000/docs)")
+    st.markdown(f"[API Docs ↗]({api_client.API_BASE_URL}/docs)")
     auth.render_logout_sidebar()

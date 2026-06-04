@@ -6,14 +6,11 @@ import hashlib
 import hmac
 import os
 import time
-from pathlib import Path
 
 import streamlit as st
 import streamlit.components.v1 as components
-from dotenv import load_dotenv
 
-_BACKEND_ROOT = Path(__file__).resolve().parent.parent.parent
-load_dotenv(_BACKEND_ROOT / ".env")
+from lib import settings  # noqa: F401 — load backend/.env before credential reads
 
 ADMIN_USERNAME = os.getenv("STREAMLIT_ADMIN_USERNAME", "admin").strip()
 ADMIN_PASSWORD = os.getenv("STREAMLIT_ADMIN_PASSWORD", "")

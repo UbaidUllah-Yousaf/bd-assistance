@@ -300,7 +300,7 @@ with tab_system:
 
     st.subheader("Configuration")
     st.code(f"API_BASE_URL={api_client.API_BASE_URL}", language="text")
-    st.markdown("[API documentation ↗](http://localhost:8000/docs)")
+    st.markdown(f"[API documentation ↗]({api_client.API_BASE_URL}/docs)")
 
     st.subheader("Seed sample data")
     st.code("cd backend && python -m app.scripts.seed", language="bash")

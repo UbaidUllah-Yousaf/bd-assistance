@@ -22,6 +22,8 @@ uvicorn app.main:app --reload --port 8000
 ./run_control_panel.sh   # Streamlit Admin + tools on :8501
 ```
 
+The control panel calls the API at `API_BASE_URL` from `backend/.env` (default `http://localhost:8000`). On Railway, set `API_BASE_URL` on the **bd-control-panel** service to your public API URL.
+
 ## Seed Sample Data
 
 ```bash
