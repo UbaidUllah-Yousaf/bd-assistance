@@ -8,7 +8,6 @@
   const bdStatus = document.getElementById('bd-status');
   const versionLabel = document.getElementById('version-label');
   const openAssistantBtn = document.getElementById('open-assistant-btn');
-  const bdSettingsBtn = document.getElementById('bd-settings-btn');
   const adminBtn = document.getElementById('admin-btn');
   const streamlitBtn = document.getElementById('streamlit-btn');
   const downloadExtBtn = document.getElementById('download-ext-btn');
@@ -82,25 +81,32 @@
     }
   });
 
-  bdSettingsBtn.addEventListener('click', () => {
-    chrome.runtime.openOptionsPage();
-  });
+  function panelBase() {
+    return String(typeof BD_STREAMLIT_URL !== 'undefined' ? BD_STREAMLIT_URL : '')
+      .replace(/\/$/, '');
+  }
+
+  function apiBase() {
+    return String(typeof BD_API_BASE !== 'undefined' ? BD_API_BASE : '')
+      .replace(/\/$/, '');
+  }
 
   if (adminBtn) {
     adminBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      chrome.tabs.create({ url: 'http://localhost:8501/Admin' });
+      const base = panelBase();
+      if (base) chrome.tabs.create({ url: `${base}/` });
     });
   }
 
   streamlitBtn.addEventListener('click', () => {
-    chrome.tabs.create({ url: 'http://localhost:8501' });
+    const base = panelBase();
+    if (base) chrome.tabs.create({ url: base });
   });
 
-  downloadExtBtn.addEventListener('click', async () => {
-    const { apiBase } = await chrome.storage.sync.get({ apiBase: 'http://localhost:8000' });
-    const base = apiBase.replace(/\/$/, '');
-    chrome.tabs.create({ url: `${base}/extension/download` });
+  downloadExtBtn.addEventListener('click', () => {
+    const base = apiBase();
+    if (base) chrome.tabs.create({ url: `${base}/extension/download` });
   });
 
   function isJobDetailReady(url) {

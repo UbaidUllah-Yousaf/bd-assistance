@@ -1,18 +1,17 @@
 // ── Background Service Worker (BD Assistant only) ─────────────────────────
 
-const DEFAULT_API_BASE = 'http://localhost:8000';
+importScripts('config.js');
 
 chrome.runtime.onInstalled.addListener(() => {
-  console.log('[BD Assistant] Extension installed.');
+  console.log('[BD Assistant] Extension installed. API:', getApiBase());
 });
 
-async function getApiBase() {
-  const { apiBase } = await chrome.storage.sync.get({ apiBase: DEFAULT_API_BASE });
-  return (apiBase || DEFAULT_API_BASE).replace(/\/$/, '');
+function getApiBase() {
+  return String(BD_API_BASE || '').replace(/\/$/, '');
 }
 
 async function assistantChat(payload) {
-  const apiBase = await getApiBase();
+  const apiBase = getApiBase();
   const response = await fetch(`${apiBase}/assistant/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -28,7 +27,7 @@ async function assistantChat(payload) {
 }
 
 async function analyzeJob(payload) {
-  const apiBase = await getApiBase();
+  const apiBase = getApiBase();
   const response = await fetch(`${apiBase}/analyze-job`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

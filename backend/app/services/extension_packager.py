@@ -12,23 +12,62 @@ _MANIFEST = "manifest.json"
 
 _EXTENSION_GLOBS = [
     "manifest.json",
+    "config.js",
     "background.js",
     "popup.html",
     "popup.js",
-    "options.html",
-    "options.js",
     "content/*.js",
     "sidebar/*.css",
     "icons/*.png",
 ]
 
-_INSTALL_TXT = """CF BD Assistant — Chrome Extension Install
+_DEFAULT_API_BASE = "https://bd-api-production.up.railway.app"
+_DEFAULT_STREAMLIT_URL = "https://bd-control-panel-production.up.railway.app"
+
+
+def extension_api_base_url() -> str:
+    for key in ("EXTENSION_API_BASE_URL", "API_BASE_URL", "PUBLIC_API_BASE_URL"):
+        raw = os.getenv(key, "").strip().rstrip("/")
+        if raw:
+            return raw
+    return _DEFAULT_API_BASE
+
+
+def extension_streamlit_url() -> str:
+    raw = os.getenv("STREAMLIT_URL", "").strip().rstrip("/")
+    return raw or _DEFAULT_STREAMLIT_URL
+
+
+def render_config_js() -> str:
+    api = extension_api_base_url().replace("'", "\\'")
+    panel = extension_streamlit_url().replace("'", "\\'")
+    return (
+        "// Generated at package time from EXTENSION_API_BASE_URL / STREAMLIT_URL\n"
+        f"const BD_API_BASE = '{api}';\n"
+        f"const BD_STREAMLIT_URL = '{panel}';\n"
+    )
+
+
+def patch_manifest(data: dict) -> dict:
+    patched = dict(data)
+    patched.pop("options_page", None)
+    perms = list(patched.get("host_permissions", []))
+    api_perm = f"{extension_api_base_url()}/*"
+    if api_perm not in perms:
+        perms.append(api_perm)
+    patched["host_permissions"] = perms
+    return patched
+
+
+def _install_txt() -> str:
+    api = extension_api_base_url()
+    return f"""CF BD Assistant — Chrome Extension Install
 ============================================
 
 1. Unzip so manifest.json is in the folder you select.
 2. Chrome → chrome://extensions → Developer mode ON → Load unpacked.
 3. Select this folder.
-4. Extension options → API URL: http://localhost:8000
+4. Backend API is preset to: {api}
 5. Open a LinkedIn/Upwork job → Open Assistant → generate content as needed.
 
 Edge: edge://extensions → Load unpacked (same folder).
@@ -92,9 +131,17 @@ def build_extension_zip() -> tuple[bytes, str]:
     version = read_manifest_version()
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr("INSTALL.txt", _INSTALL_TXT)
+        zf.writestr("INSTALL.txt", _install_txt())
+        zf.writestr("config.js", render_config_js())
         for path in files:
-            zf.write(path, path.relative_to(repo_root).as_posix())
+            arcname = path.relative_to(repo_root).as_posix()
+            if arcname == "manifest.json":
+                manifest = json.loads(path.read_text(encoding="utf-8"))
+                zf.writestr(arcname, json.dumps(patch_manifest(manifest), indent=2))
+                continue
+            if arcname == "config.js":
+                continue
+            zf.write(path, arcname)
 
     buffer.seek(0)
     return buffer.getvalue(), f"cf-bd-assistant-extension-v{version}.zip"

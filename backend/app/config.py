@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     gemini_embedding_model: str = "gemini-embedding-001"
     embedding_dimension: int = 768
     streamlit_url: str = "http://localhost:8501"
+    extension_api_base_url: str = "http://localhost:8000"
 
 
 settings = Settings()

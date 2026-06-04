@@ -1,17 +1,17 @@
 {
   "manifest_version": 3,
   "name": "CF - BD Assistant",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "description": "AI-powered business development assistant for LinkedIn and Upwork. Generate proposals and chat with RAG-grounded guidance.",
   "permissions": [
     "activeTab",
-    "storage",
     "tabs",
     "scripting"
   ],
   "host_permissions": [
     "https://www.upwork.com/*",
     "https://www.linkedin.com/*",
+    "https://bd-api-production.up.railway.app/*",
     "http://localhost:8000/*",
     "http://127.0.0.1:8000/*",
     "http://localhost:8001/*",
@@ -25,7 +25,6 @@
       "128": "icons/icon128.png"
     }
   },
-  "options_page": "options.html",
   "content_scripts": [
     {
       "matches": ["https://www.upwork.com/*"],

@@ -6,7 +6,7 @@ Deploy **two services** from this repo. Railway uses one config file per service
 
 | Service | Root directory | Config file | Public URL use |
 |---------|----------------|-------------|----------------|
-| **bd-api** | `/` (repo root) | `/backend/railway.api.toml` | Chrome extension **Options** → API URL; Streamlit `API_BASE_URL` |
+| **bd-api** | `/` (repo root) | `/backend/railway.api.toml` | Extension zip (`EXTENSION_API_BASE_URL`); Streamlit `STREAMLIT_URL` |
 | **bd-control-panel** | `/backend` | `/backend/railway.streamlit.toml` | Browser UI; API `STREAMLIT_URL` (admin redirect) |
 
 The API must use the **repo root** as its root directory so `/extension/download` can read `manifest.json` and extension assets from the parent folder.
@@ -35,6 +35,7 @@ Set these in each service’s **Variables** tab (do not commit secrets).
 | `PINECONE_INDEX_NAME` | No | Default `bd-case-studies` |
 | `PINECONE_NAMESPACE` | No | Default `case-studies` |
 | `STREAMLIT_URL` | Yes | Public control panel URL, e.g. `https://bd-control-panel.up.railway.app` |
+| `EXTENSION_API_BASE_URL` | Recommended | Baked into downloaded extension `config.js`; default `https://bd-api-production.up.railway.app` |
 | `DATABASE_URL` | Recommended | Use Railway **PostgreSQL** or a **volume** for SQLite (see below) |
 | `GEMINI_MODEL` | No | See `.env.example` |
 
@@ -64,6 +65,8 @@ Pinecone remains the vector store; seed or import case studies after first deplo
 ## Chrome extension
 
 Point the extension **Options → Backend API URL** to the **bd-api** public URL. Re-download the zip from the control panel or `GET /extension/download` after deploy if needed.
+
+The control panel deploys only `backend/`; extension assets live at the **repo root** on **bd-api**. The Streamlit **Chrome Extension** page downloads the zip via `API_BASE_URL` (`/extension/download`) when `manifest.json` is not on disk.
 
 ## Health checks
 

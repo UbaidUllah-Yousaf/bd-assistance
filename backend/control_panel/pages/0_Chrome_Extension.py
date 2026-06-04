@@ -69,9 +69,7 @@ with tab_download:
 1. Unzip the archive.
 2. Open [chrome://extensions](chrome://extensions) (or use the button on the next tab).
 3. Enable **Developer mode** → **Load unpacked** → choose the unzipped folder.
-4. In extension **Backend Settings**, set `"""
-        + api_url
-        + """`.
+4. The extension uses the production API URL baked into the download (no settings page).
 """
     )
 
@@ -129,7 +127,7 @@ with tab_local:
    `{ext_path.resolve()}`
 
 5. Pin the extension → open a **job detail page** on LinkedIn or Upwork.
-6. Set API URL to **{api_url}** in extension options (if not already default).
+6. API URL is preset to **{api_url}** in the packaged extension.
 """
         )
 
@@ -173,7 +171,7 @@ to your browser automatically.
         f"""
 - **“Could not load manifest”** — Select the folder that contains `manifest.json`, not `backend/`.
 - **API errors** — Start the backend: `uvicorn app.main:app --port 8000` from `backend/`.
-- **CORS / connection** — Extension options must match `{api_url}`.
+- **API connection** — Re-download the zip after changing `EXTENSION_API_BASE_URL` on the API service.
 - **Reload after code changes** — On `chrome://extensions`, click the refresh icon on the extension card.
 """
     )

@@ -69,7 +69,7 @@ Uses `API_BASE_URL` from `backend/.env` (default `http://localhost:8000`).
 Browsers cannot auto-install extensions from a website; use **Load unpacked** or the Chrome Web Store.
 
 1. `chrome://extensions/` → **Load unpacked** → select this repo root
-2. **Options** → Backend API URL (`http://localhost:8000`)
+2. Extension API URL is preset in `config.js` (production by default; local zips use `EXTENSION_API_BASE_URL` from `backend/.env`)
 3. Open a LinkedIn/Upwork **job detail page**
 4. Extension icon → **Open Assistant on This Page**
 5. Sidebar → generate **Proposal**, **Cover letter**, **Questions**, or **Resume highlights** independently
